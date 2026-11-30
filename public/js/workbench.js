@@ -9,6 +9,7 @@ import { script, objectScript, behaviorOf } from "./script.js";
 import { drawObject } from "./look.js";
 import { emit, moveParticles } from "./particles.js";
 import { addObject, select } from "./sandbox.js";
+import { startFixedLoop } from "./fixed-step.js";
 
 const preview = document.getElementById("preview");
 const previewCtx = preview.getContext("2d");
@@ -97,18 +98,19 @@ export function applyLook(look) {
 }
 
 // The preview shows the object with its effects. It does not move around and does not react.
-function loop() {
+function update() {
+  if (!draft) return;
+  draft.time += 1;
+  emit(draft);
+  moveParticles(draft);
+}
+
+function draw() {
   previewCtx.setTransform(1, 0, 0, 1, 0, 0);
   previewCtx.clearRect(0, 0, preview.width, preview.height);
   previewCtx.setTransform(preview.width / view.width, 0, 0, preview.height / view.height, 0, 0);
   previewCtx.fillStyle = "#eee";
   previewCtx.fillRect(0, view.ground, view.width, view.height - view.ground);
-  if (draft) {
-    draft.time += 1;
-    emit(draft);
-    moveParticles(draft);
-    drawObject(previewCtx, draft, view.ground);
-  }
-  requestAnimationFrame(loop);
+  if (draft) drawObject(previewCtx, draft, view.ground);
 }
-loop();
+startFixedLoop(update, draw);
