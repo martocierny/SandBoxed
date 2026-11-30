@@ -8,6 +8,7 @@ import { launch, move } from "./behavior.js";
 import { react, tick, touches, bury, moveBullets, drawBullets } from "./actions.js";
 import { emit, moveParticles, drawParticles } from "./particles.js";
 import { defaultHealth } from "./validate.js";
+import { startFixedLoop } from "./fixed-step.js";
 
 const canvas = document.getElementById("sandbox");
 const ctx = canvas.getContext("2d");
@@ -111,7 +112,7 @@ function look(dx) {
   camera.x = Math.min(world.width - camera.width, Math.max(0, camera.x + dx));
 }
 
-function loop() {
+function update() {
   world.objects.forEach(function (o) {
     o.time += 1;
     if (o !== dragged) move(o, world);
@@ -123,7 +124,9 @@ function loop() {
   touches(world, dragged);
   bury(world);
   moveParticles(world);
+}
 
+function draw() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.setTransform(camera.scale, 0, 0, camera.scale, -camera.x * camera.scale, 0);
@@ -149,9 +152,8 @@ function loop() {
   ctx.setTransform(camera.scale, 0, 0, camera.scale, 0, 0);
   ctx.fillStyle = "#999";
   ctx.fillRect(camera.x / world.width * camera.width, world.height - 3, camera.width * camera.width / world.width, 2);
-  requestAnimationFrame(loop);
 }
-loop();
+startFixedLoop(update, draw);
 
 // ---------- The mouse ----------
 
